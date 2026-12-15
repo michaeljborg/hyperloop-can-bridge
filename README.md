@@ -2,17 +2,17 @@
 
 Control and monitoring software for the hyperloop pod. It has two parts:
 
-- **Web server** (`index.js`): a Node.js/Express app that serves the operator dashboard and runs a WebSocket server that relays messages between connected clients.
-- **CAN bridge** (`updated_main_can.c`): a C program that connects to the WebSocket server as a client, receives pod state commands from the dashboard, and talks to the pod over CAN FD. Every 10 seconds it sends sensor data (temperature and pressure) to the dashboard as JSON.
+- **Web server** (`server/index.js`): a Node.js/Express app that serves the operator dashboard and runs a WebSocket server that relays messages between connected clients.
+- **CAN bridge** (`can-bridge/main_can.c`): a C program that connects to the WebSocket server as a client, receives pod state commands from the dashboard, and talks to the pod over CAN FD. Every 10 seconds it sends sensor data (temperature and pressure) to the dashboard as JSON.
 
 ## Project structure
 
 ```
-index.js              Express + WebSocket server
-public/               Dashboard pages (home, pod interface, error log, settings), CSS and images
-updated_main_can.c    Current CAN <-> WebSocket bridge
-old_main_can.c        Previous version of the bridge (kept for reference)
-notes.txt             Environment setup notes
+server/index.js         Express + WebSocket server
+public/                 Dashboard pages (home, pod interface, error log, settings), CSS and images
+can-bridge/main_can.c   Current CAN <-> WebSocket bridge
+archive/old_main_can.c  Previous version of the bridge (kept for reference)
+docs/setup-notes.txt    Environment setup notes
 ```
 
 ## Requirements
@@ -27,7 +27,7 @@ notes.txt             Environment setup notes
 
 ```bash
 npm install
-node index.js
+npm start
 ```
 
 The server listens on `http://localhost:3000` (set the `PORT` environment variable to change it).
@@ -46,7 +46,7 @@ Pages:
 On Linux with the libraries above installed:
 
 ```bash
-gcc updated_main_can.c -o main_can -lwebsockets -ljson-c
+gcc can-bridge/main_can.c -o main_can -lwebsockets -ljson-c
 ./main_can
 ```
 

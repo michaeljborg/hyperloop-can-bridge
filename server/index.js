@@ -1,25 +1,28 @@
 const express = require('express');
 const { WebSocketServer } = require('ws');
 const http = require('http');
+const path = require('path');
 const app = express();
 
+const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
-app.use(express.static('public'));
+
+app.use(express.static(PUBLIC_DIR));
 
 app.get('/', (req, res) => {
-    res.sendFile(__dirname + '/public/home-screen.html');
+    res.sendFile(path.join(PUBLIC_DIR, 'home-screen.html'));
   });
   
 app.get('/pod-interface', (req, res) => {
-    res.sendFile(__dirname + '/public/pod-interface.html');
+    res.sendFile(path.join(PUBLIC_DIR, 'pod-interface.html'));
 });
 
 app.get('/error-log-warnings', (req, res) => {
-    res.sendFile(__dirname + '/public/error-log-warnings.html');
+    res.sendFile(path.join(PUBLIC_DIR, 'error-log-warnings.html'));
 });
 
 app.get('/settings', (req, res) => {
-    res.sendFile(__dirname + '/public/settings.html');
+    res.sendFile(path.join(PUBLIC_DIR, 'settings.html'));
 });
 
 
