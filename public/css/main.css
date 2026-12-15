@@ -1,0 +1,480 @@
+/* Queen's Hyperloop dashboard: shared styles for every page. */
+
+:root {
+  --navy: #001f31;
+  --nav-button: #2c2c2c;
+  --red: #9e1839;
+  --red-hover: #b81d43;
+  --panel: #d9d9d9;
+  --field: #f2f2f2;
+  --card: #f4f4f4;
+  --text: #000;
+  --muted: #555;
+  --white: #fff;
+
+  --font-display: "Abel", sans-serif;
+  --font-body: "Noto Sans", sans-serif;
+
+  --radius: 8px;
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --content-width: 1440px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-display);
+  color: var(--text);
+  background: var(--white);
+  line-height: 1.2;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Header / navigation ---------- */
+
+.site-header {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.site-header__inner {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  height: 108px;
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  padding: 0 28px;
+}
+
+.site-header__logo {
+  height: 93px;
+  width: auto;
+  display: block;
+}
+
+.site-header__title {
+  margin: 0;
+  font-weight: 400;
+  font-size: 64px;
+}
+
+.nav {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  padding: 1px 0;
+}
+
+.nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-width: 136px;
+  padding: 0 20px;
+  background: var(--nav-button);
+  font-size: 36px;
+  line-height: 1;
+}
+
+.nav__link--small {
+  font-size: 24px;
+  max-width: 136px;
+}
+
+.nav__link:hover,
+.nav__link[aria-current="page"] {
+  background: #444;
+}
+
+.nav__spacer {
+  flex: 1;
+}
+
+.emergency-stop {
+  align-self: center;
+  height: 104px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--red);
+  color: var(--white);
+  font-family: var(--font-display);
+  font-size: 48px;
+  cursor: pointer;
+}
+
+.emergency-stop:hover {
+  background: var(--red-hover);
+}
+
+/* ---------- Page body ---------- */
+
+.page {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 32px 52px 48px;
+}
+
+.page__title {
+  margin: 0;
+  font-weight: 400;
+  font-size: 96px;
+  line-height: 1.1;
+}
+
+.page__subtitle {
+  margin: 0 0 16px;
+  font-size: 32px;
+}
+
+/* ---------- Home ---------- */
+
+.home {
+  max-width: 1082px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.home__heading {
+  margin: 48px 0 0;
+  font-weight: 400;
+  font-size: 110px;
+  line-height: 1;
+}
+
+.home__lead {
+  margin: 12px 0 56px;
+  font-size: 24px;
+  color: var(--muted);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 45px 46px;
+}
+
+.tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 249px;
+  padding: 24px;
+  background: var(--panel);
+  font-size: 48px;
+  line-height: 1.3;
+  transition: background 0.15s;
+}
+
+.tile:hover {
+  background: #cacaca;
+}
+
+.tile--wide {
+  grid-column: 1 / -1;
+}
+
+/* ---------- Cards ---------- */
+
+.card {
+  padding: 20px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-family: var(--font-body);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
+}
+
+.card h2:not(:first-child) {
+  margin-top: 16px;
+}
+
+/* ---------- Pod interface ---------- */
+
+.pod {
+  display: grid;
+  grid-template-columns: minmax(240px, 280px) 1fr 1.4fr;
+  grid-template-areas:
+    "confirm status  graph"
+    "speed   trip    graph"
+    "sensors states  states";
+  gap: 24px 32px;
+  align-items: start;
+}
+
+.pod__confirm {
+  grid-area: confirm;
+}
+
+.pod__confirm-message {
+  font-weight: 700;
+}
+
+.pod__confirm-message[data-result="SUCCESS"] {
+  color: #1a7f37;
+}
+
+.pod__confirm-message[data-result="FAIL"] {
+  color: var(--red);
+}
+
+.pod__status {
+  grid-area: status;
+  margin: 0;
+  font-weight: 400;
+  font-size: 48px;
+}
+
+.pod__speed {
+  grid-area: speed;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-left: 32px;
+}
+
+.pod__speed-value {
+  font-family: var(--font-body);
+  font-weight: 100;
+  font-size: 180px;
+  line-height: 1;
+}
+
+.pod__speed-unit {
+  font-size: 40px;
+}
+
+.pod__trip {
+  grid-area: trip;
+  margin: 0;
+  text-align: center;
+  font-size: 48px;
+  line-height: 1.25;
+}
+
+.pod__graph {
+  grid-area: graph;
+  min-height: 380px;
+  background: var(--panel);
+}
+
+.pod__sensors {
+  grid-area: sensors;
+}
+
+.states {
+  grid-area: states;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 26px 10px;
+}
+
+.state-button {
+  min-height: 147px;
+  padding: 8px;
+  border: 1px solid #767676;
+  border-radius: 2px;
+  background: #efefef;
+  font-family: var(--font-body);
+  font-size: 16px;
+  text-align: left;
+  vertical-align: top;
+  display: flex;
+  align-items: flex-start;
+  cursor: pointer;
+}
+
+.state-button:hover {
+  background: #e3e3e3;
+}
+
+.state-button[aria-pressed="true"] {
+  background: var(--navy);
+  color: var(--white);
+}
+
+/* ---------- Error log ---------- */
+
+.error-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  font-size: 40px;
+}
+
+.error-list li {
+  padding: 26px 0;
+}
+
+/* ---------- Settings ---------- */
+
+.thresholds {
+  margin: 0;
+  padding: 16px 56px 48px;
+  background: var(--panel);
+  display: grid;
+  grid-template-columns: minmax(200px, 380px) minmax(200px, 326px);
+  align-items: center;
+  gap: 24px 0;
+  min-height: 760px;
+  align-content: start;
+}
+
+.thresholds label {
+  font-size: 40px;
+}
+
+.thresholds input {
+  height: 80px;
+  width: 100%;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--field);
+  font-family: var(--font-display);
+  font-size: 36px;
+}
+
+.thresholds input::placeholder {
+  color: var(--text);
+  opacity: 1;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1100px) {
+  .site-header__inner {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    padding: 8px 16px;
+  }
+
+  .site-header__logo {
+    height: 64px;
+  }
+
+  .site-header__title {
+    font-size: 40px;
+  }
+
+  .nav {
+    order: 3;
+    flex-basis: 100%;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .nav__spacer {
+    display: none;
+  }
+
+  .nav__link {
+    min-width: 0;
+    padding: 12px 16px;
+    font-size: 24px;
+  }
+
+  .emergency-stop {
+    margin-left: auto;
+    height: auto;
+    padding: 12px 20px;
+    font-size: 28px;
+  }
+
+  .page {
+    padding: 24px 16px;
+  }
+
+  .page__title,
+  .home__heading {
+    font-size: 64px;
+  }
+
+  .pod {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "confirm status"
+      "speed   trip"
+      "graph   graph"
+      "states  states"
+      "sensors sensors";
+  }
+
+  .pod__speed-value {
+    font-size: 120px;
+  }
+
+  .tile {
+    min-height: 160px;
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tiles,
+  .pod,
+  .thresholds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .nav__link--small {
+    max-width: none;
+  }
+
+  .pod {
+    grid-template-areas:
+      "confirm"
+      "status"
+      "speed"
+      "trip"
+      "graph"
+      "states"
+      "sensors";
+  }
+
+  .states {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .state-button {
+    min-height: 96px;
+  }
+
+  .tile--wide {
+    grid-column: auto;
+  }
+
+  .thresholds {
+    padding: 16px;
+    min-height: 0;
+  }
+}

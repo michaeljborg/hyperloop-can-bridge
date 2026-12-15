@@ -9,7 +9,9 @@ Control and monitoring software for the hyperloop pod. It has two parts:
 
 ```
 server/index.js         Express + WebSocket server
-public/                 Dashboard pages (home, pod interface, error log, settings), CSS and images
+public/                 Dashboard pages (home, pod interface, error log, settings)
+  css/main.css          Shared styles for every page
+  js/pod-interface.js   WebSocket client for the pod interface
 can-bridge/main_can.c   Current CAN <-> WebSocket bridge
 archive/old_main_can.c  Previous version of the bridge (kept for reference)
 docs/setup-notes.txt    Environment setup notes
@@ -40,6 +42,8 @@ Pages:
 | `/pod-interface`      | Pod interface            |
 | `/error-log-warnings` | Error log and warnings   |
 | `/settings`           | Settings                 |
+
+To try the pod interface without the CAN bridge, open `/pod-interface?demo`. It feeds in fake confirmations and sensor readings every 2 seconds.
 
 ## Building the CAN bridge
 
