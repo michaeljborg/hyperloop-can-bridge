@@ -12,7 +12,6 @@
   "description": "",
   "dependencies": {
     "express": "^4.19.2",
-    "node-libcurl": "^4.0.0",
     "ws": "^8.17.0"
   }
 }
