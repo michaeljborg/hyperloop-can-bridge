@@ -6,40 +6,61 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abel&family=Noto+Sans:wght@100;400;700&display=swap" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" />
   <link rel="stylesheet" href="/css/main.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="site-header__inner">
-      <a href="/"><img class="site-header__logo" src="/images/qh-logo.png" alt="Queen's Hyperloop" /></a>
+      <a href="/"><img class="site-header__logo" src="/images/qh-logo.png" alt="Queen's Hyperloop home" /></a>
       <nav class="nav" aria-label="Main">
         <a class="nav__link" href="/">Home</a>
-        <span class="nav__spacer"></span>
-        <a class="nav__link nav__link--small" href="/error-log-warnings">Errors and Warnings</a>
+        <a class="nav__link" href="/pod-interface">Pod interface</a>
+        <a class="nav__link" href="/logs">Logs</a>
         <a class="nav__link" href="/settings" aria-current="page">Settings</a>
+        <a class="nav__link nav__link--end" href="/simulator">Simulator</a>
       </nav>
-      <button class="emergency-stop" type="button" id="emergencyStop">Emergency Stop</button>
     </div>
   </header>
 
-  <main class="page">
-    <h1 class="page__title">Settings</h1>
-    <p class="page__subtitle">Set the threshold upper-limit amounts for the pod below:</p>
-    <form class="thresholds" id="thresholds">
-      <label for="speed">Speed</label>
-      <input id="speed" name="speed" type="number" inputmode="decimal" placeholder="Threshold Amount" />
-      <label for="batteryTemp">Battery Temp</label>
-      <input id="batteryTemp" name="batteryTemp" type="number" inputmode="decimal" placeholder="Threshold Amount" />
-      <label for="motorTemp">Motor Temp</label>
-      <input id="motorTemp" name="motorTemp" type="number" inputmode="decimal" placeholder="Threshold Amount" />
-      <label for="batteryVoltage">Battery Voltage</label>
-      <input id="batteryVoltage" name="batteryVoltage" type="number" inputmode="decimal" placeholder="Threshold Amount" />
-      <label for="airSystemTemp">Air System Temp</label>
-      <input id="airSystemTemp" name="airSystemTemp" type="number" inputmode="decimal" placeholder="Threshold Amount" />
-      <label for="tankPressure">Tank Pressure</label>
-      <input id="tankPressure" name="tankPressure" type="number" inputmode="decimal" placeholder="Threshold Amount" />
+  <main class="page settings">
+    <div class="settings__head">
+      <h1 class="settings__title">Settings</h1>
+      <p class="settings__lead">Upper limits the pod interface warns against. Changes save as you make them.</p>
+    </div>
+    <form class="face thresholds" id="thresholds">
+      <div class="threshold">
+        <label for="speed">Speed</label>
+        <span class="threshold__field"><input id="speed" name="speed" type="number" inputmode="decimal" min="0" step="any" required /><span class="threshold__unit">km/h</span></span>
+      </div>
+      <div class="threshold">
+        <label for="batteryTemp">Battery temperature</label>
+        <span class="threshold__field"><input id="batteryTemp" name="batteryTemp" type="number" inputmode="decimal" min="0" step="any" required /><span class="threshold__unit">°C</span></span>
+      </div>
+      <div class="threshold">
+        <label for="motorTemp">Motor temperature</label>
+        <span class="threshold__field"><input id="motorTemp" name="motorTemp" type="number" inputmode="decimal" min="0" step="any" required /><span class="threshold__unit">°C</span></span>
+      </div>
+      <div class="threshold">
+        <label for="batteryVoltage">Battery voltage</label>
+        <span class="threshold__field"><input id="batteryVoltage" name="batteryVoltage" type="number" inputmode="decimal" min="0" step="any" required /><span class="threshold__unit">V</span></span>
+      </div>
+      <div class="threshold">
+        <label for="airTemp">Air system temperature</label>
+        <span class="threshold__field"><input id="airTemp" name="airTemp" type="number" inputmode="decimal" min="0" step="any" required /><span class="threshold__unit">°C</span></span>
+      </div>
+      <div class="threshold">
+        <label for="tankPressure">Tank pressure</label>
+        <span class="threshold__field"><input id="tankPressure" name="tankPressure" type="number" inputmode="decimal" min="0" step="any" required /><span class="threshold__unit">kPa</span></span>
+      </div>
     </form>
+    <div class="settings__foot">
+      <p class="settings__status" id="settingsStatus" role="status"></p>
+      <button class="settings__reset" type="button" id="resetLimits">Reset to defaults</button>
+    </div>
   </main>
+  <script src="/js/log-store.js"></script>
+  <script src="/js/limits.js"></script>
+  <script src="/js/settings.js"></script>
 </body>
 </html>
