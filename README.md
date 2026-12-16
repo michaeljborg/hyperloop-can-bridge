@@ -9,12 +9,27 @@ Control and monitoring software for the hyperloop pod. It has two parts:
 
 ```
 server/index.js         Express + WebSocket server
-public/                 Dashboard pages (home, pod interface, error log, settings)
+public/                 Dashboard pages (home, pod interface, simulator, logs, settings)
+  pod-interface.html    Control panel for the real pod
+  simulator.html        The same control panel, driving a simulated pod
   css/main.css          Shared styles for every page
-  js/pod-interface.js   WebSocket client for the pod interface
+  css/pod-interface.css Styles for the control panel (both modes)
+  js/panel.js           The control panel UI, shared by both modes
+  js/protocol.js        Messages between the panel and the pod (docs/protocol.md)
+  js/pods/real-pod.js   Pod connection over the WebSocket to the server and C bridge
+  js/pods/sim-pod.js    Pod connection to a pod simulated in the browser
+  js/pod-interface.js   Starts the panel with the real pod
+  js/simulator.js       Starts the panel with the simulated pod
+  js/limits.js, js/settings.js  Upper limits, edited on Settings and used by the panel
+  css/logs.css, js/logs.js  Logs page: a terminal of the shared log and WebSocket traffic
+  js/log-store.js       Shared log that pages write to and the Logs page reads
 can-bridge/main_can.c   Current CAN <-> WebSocket bridge
 archive/old_main_can.c  Previous version of the bridge (kept for reference)
+archive/dashboard-classic/  Previous dashboard design (kept for reference, not served)
+archive/pod-interface-state-line/  Previous pod interface with the state line (not served)
 docs/setup-notes.txt    Environment setup notes
+docs/protocol.md        Messages between the dashboard and the pod
+docs/plan.md            Roadmap: Vercel-hosted demo with a simulated pod, and backlog
 ```
 
 ## Requirements
@@ -39,11 +54,17 @@ Pages:
 | Route                 | Page                     |
 |-----------------------|--------------------------|
 | `/`                   | Home screen              |
-| `/pod-interface`      | Pod interface            |
-| `/error-log-warnings` | Error log and warnings   |
+| `/pod-interface`      | Pod interface (real pod) |
+| `/simulator`          | Simulator                |
+| `/logs`               | Logs (terminal)          |
 | `/settings`           | Settings                 |
 
-To try the pod interface without the CAN bridge, open `/pod-interface?demo`. It feeds in fake confirmations and sensor readings every 2 seconds.
+The control panel steps the pod through its run with Proceed, with Emergency stop, critical warnings, confirmations, a launch checklist and live readouts on one screen. It comes in two modes that share the same panel code and the same messages ([docs/protocol.md](docs/protocol.md)):
+
+- **Pod interface** (`/pod-interface`): the real pod. Commands go over the WebSocket to the server and on to the C CAN bridge; replies and readings come back the same way. Readings the bridge does not send yet show "No data".
+- **Simulator** (`/simulator`): a pod simulated in the browser. Nothing is sent to the server or the bridge. Marked **Simulation** in the header, with buttons that cut the link or drop the next command, to show how the panel handles those failures.
+
+Limits set on Settings and the Logs page are stored in the browser for now.
 
 ## Building the CAN bridge
 
