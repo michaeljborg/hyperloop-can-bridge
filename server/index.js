@@ -17,6 +17,10 @@ app.get('/pod-interface', (req, res) => {
     res.sendFile(path.join(PUBLIC_DIR, 'pod-interface.html'));
 });
 
+app.get('/simulator', (req, res) => {
+    res.sendFile(path.join(PUBLIC_DIR, 'simulator.html'));
+});
+
 app.get('/logs', (req, res) => {
     res.sendFile(path.join(PUBLIC_DIR, 'logs.html'));
 });
