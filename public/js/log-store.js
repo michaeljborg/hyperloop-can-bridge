@@ -7,9 +7,9 @@
 // Levels: INFO, OK, WARN, ERROR, DATA (periodic readings).
 
 (function () {
-  const KEY = "qh-log";
+  const KEY = qhMode.storageKey("log"); // separate logs for the real pod and the simulator
   const MAX = 2000;
-  const channel = "BroadcastChannel" in window ? new BroadcastChannel("qh-log") : null;
+  const channel = "BroadcastChannel" in window ? new BroadcastChannel(KEY) : null;
 
   function read() {
     try {

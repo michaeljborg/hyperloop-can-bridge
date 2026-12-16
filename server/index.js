@@ -9,30 +9,23 @@ const PUBLIC_DIR = path.join(__dirname, '..', 'public');
 
 app.use(express.static(PUBLIC_DIR));
 
-app.get('/', (req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'home-screen.html'));
-  });
-  
-app.get('/pod-interface', (req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'pod-interface.html'));
-});
+// Each page is served at its own address for the real pod, and under /sim
+// for the simulator. Both use the same HTML; js/mode.js tells them apart.
+const PAGES = {
+    '': 'home-screen.html',
+    '/pod-interface': 'pod-interface.html',
+    '/logs': 'logs.html',
+    '/settings': 'settings.html',
+};
+for (const [route, file] of Object.entries(PAGES)) {
+    const send = (req, res) => res.sendFile(path.join(PUBLIC_DIR, file));
+    app.get(route || '/', send);
+    app.get('/sim' + route, send);
+}
 
-app.get('/simulator', (req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'simulator.html'));
-});
-
-app.get('/logs', (req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'logs.html'));
-});
-
-// Old address of the Logs page
-app.get('/error-log-warnings', (req, res) => {
-    res.redirect(301, '/logs');
-});
-
-app.get('/settings', (req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'settings.html'));
-});
+// Old addresses
+app.get('/error-log-warnings', (req, res) => res.redirect(301, '/logs'));
+app.get('/simulator', (req, res) => res.redirect(301, '/sim/pod-interface'));
 
 
 // Create an HTTP server from the Express app

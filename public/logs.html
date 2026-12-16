@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" />
   <link rel="stylesheet" href="/css/main.css" />
+  <script src="/js/mode.js"></script>
   <link rel="stylesheet" href="/css/logs.css" />
 </head>
 <body>
@@ -19,8 +20,12 @@
         <a class="nav__link" href="/pod-interface">Pod interface</a>
         <a class="nav__link" href="/logs" aria-current="page">Logs</a>
         <a class="nav__link" href="/settings">Settings</a>
-        <a class="nav__link nav__link--end" href="/simulator">Simulator</a>
       </nav>
+      <div class="header-tools" id="headerTools">
+        <button class="mode-switch" type="button" role="switch" id="modeSwitch" aria-checked="false">
+          <span class="mode-switch__track" aria-hidden="true"></span>Simulator
+        </button>
+      </div>
     </div>
   </header>
 

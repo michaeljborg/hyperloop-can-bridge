@@ -1,8 +1,9 @@
 // Logs: a terminal view of the ground station log.
 //
-// Shows the shared log (see log-store.js), follows new lines live, and also
-// connects to the server's WebSocket and logs everything it receives, so CAN
-// bridge traffic appears here too.
+// Shows the shared log (see log-store.js), follows new lines live, and, for
+// the real pod, also connects to the server's WebSocket and logs everything it
+// receives, so CAN bridge traffic appears here too. The simulator has its own
+// log and no server connection.
 
 (function () {
   const output = document.getElementById("output");
@@ -87,5 +88,6 @@
       setTimeout(connect, 5000);
     });
   }
-  connect();
+  // The simulator never talks to the server.
+  if (!qhMode.sim) connect();
 })();

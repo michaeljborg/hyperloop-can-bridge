@@ -5,7 +5,7 @@
 // in other tabs.
 
 (function () {
-  const KEY = "qh-limits";
+  const KEY = qhMode.storageKey("limits"); // separate limits for the real pod and the simulator
 
   const DEFAULTS = {
     speed: 150, // km/h

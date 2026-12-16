@@ -7,19 +7,31 @@
       "destination": "/home-screen.html"
     },
     {
+      "source": "/sim",
+      "destination": "/home-screen.html"
+    },
+    {
       "source": "/pod-interface",
       "destination": "/pod-interface.html"
     },
     {
-      "source": "/simulator",
-      "destination": "/simulator.html"
+      "source": "/sim/pod-interface",
+      "destination": "/pod-interface.html"
     },
     {
       "source": "/logs",
       "destination": "/logs.html"
     },
     {
+      "source": "/sim/logs",
+      "destination": "/logs.html"
+    },
+    {
       "source": "/settings",
+      "destination": "/settings.html"
+    },
+    {
+      "source": "/sim/settings",
       "destination": "/settings.html"
     }
   ],
@@ -27,6 +39,11 @@
     {
       "source": "/error-log-warnings",
       "destination": "/logs",
+      "permanent": true
+    },
+    {
+      "source": "/simulator",
+      "destination": "/sim/pod-interface",
       "permanent": true
     }
   ]

@@ -1,19 +1,6 @@
 /* Pod interface: the master control panel. Builds on main.css tokens. */
 
-/* ---------- Header: pod link status and mockup controls ---------- */
-
-/* Simulator only: sits in the nav, just left of the Simulator tab */
-.header-tools {
-  margin-left: auto;
-  margin-right: 12px;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.header-tools + .nav__link--end {
-  margin-left: 0;
-}
+/* ---------- Pod link status and simulator controls ---------- */
 
 /* Pod link status, in the Critical warnings header */
 .link {
@@ -47,16 +34,7 @@
   background: var(--face);
 }
 
-/* Marks every simulator screen, so it is never mistaken for the real pod */
-.sim-badge {
-  padding: 5px 12px;
-  border-radius: var(--radius);
-  background: repeating-linear-gradient(135deg, var(--gold) 0 10px, #f7c933 10px 20px);
-  color: var(--navy);
-  font-weight: 800;
-  font-size: var(--step--1);
-}
-
+/* Simulator only: buttons in the header that make the pod fail on purpose */
 .sim {
   display: flex;
   align-items: center;
