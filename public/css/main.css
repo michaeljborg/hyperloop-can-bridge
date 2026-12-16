@@ -1,23 +1,39 @@
-/* Queen's Hyperloop dashboard: shared styles for every page. */
+/* Queen's Hyperloop ground station: shared styles for every page.
+ *
+ * Color is a signal, never decoration:
+ *   gold  = where the pod is now
+ *   red   = emergency stop and failures
+ *   green = a confirmed command
+ */
 
 :root {
-  --navy: #001f31;
-  --nav-button: #2c2c2c;
-  --red: #9e1839;
-  --red-hover: #b81d43;
-  --panel: #d9d9d9;
-  --field: #f2f2f2;
-  --card: #f4f4f4;
-  --text: #000;
-  --muted: #555;
-  --white: #fff;
+  --concrete: #d9dcd6;
+  --concrete-deep: #c9cdc5;
+  --navy: #0b2a44;
+  --navy-soft: #4a5f72;
+  --face: #f7f8f5;
+  --gold: #f2b705;
+  --red: #a6192e;
+  --red-deep: #85101f;
+  --green: #2e7d4f;
 
-  --font-display: "Abel", sans-serif;
-  --font-body: "Noto Sans", sans-serif;
+  --face-edge: rgba(11, 42, 68, 0.18);
+  --rule: rgba(11, 42, 68, 0.12);
 
-  --radius: 8px;
-  --shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  --content-width: 1440px;
+  --font: "Overpass", system-ui, sans-serif;
+
+  /* Type scale (ratio 1.25 from 16px) */
+  --step--1: 0.8rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.563rem;
+  --step-3: 1.953rem;
+  --step-4: 2.441rem;
+  --step-6: 3.815rem;
+
+  --gap: 16px;
+  --content: 1280px;
+  --radius: 4px;
 }
 
 *,
@@ -29,452 +45,323 @@
 html,
 body {
   margin: 0;
-  padding: 0;
 }
 
 body {
-  font-family: var(--font-display);
-  color: var(--text);
-  background: var(--white);
-  line-height: 1.2;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: var(--step-0);
+  line-height: 1.45;
+  color: var(--navy);
+  background: var(--concrete);
+  font-variant-numeric: tabular-nums;
 }
 
 button,
 input {
   font: inherit;
+  color: inherit;
 }
 
 a {
   color: inherit;
-  text-decoration: none;
 }
 
-/* ---------- Header / navigation ---------- */
+:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+/* ---------- Header ---------- */
 
 .site-header {
   background: var(--navy);
-  color: var(--white);
+  color: var(--face);
 }
 
+.site-header :focus-visible {
+  outline-color: var(--gold);
+}
+
+/* The same full-width, 64px header on every page, so it never moves when
+   switching between them. */
 .site-header__inner {
-  max-width: var(--content-width);
-  margin: 0 auto;
-  height: 108px;
+  height: 64px;
+  padding: 0 24px;
   display: flex;
   align-items: center;
-  gap: 48px;
-  padding: 0 28px;
+  gap: 32px;
 }
 
 .site-header__logo {
-  height: 93px;
-  width: auto;
   display: block;
-}
-
-.site-header__title {
-  margin: 0;
-  font-weight: 400;
-  font-size: 64px;
+  height: 40px;
+  width: auto;
 }
 
 .nav {
-  flex: 1;
-  height: 100%;
   display: flex;
-  align-items: stretch;
-  gap: 12px;
-  padding: 1px 0;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
 }
 
 .nav__link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  min-width: 136px;
-  padding: 0 20px;
-  background: var(--nav-button);
-  font-size: 36px;
-  line-height: 1;
-}
-
-.nav__link--small {
-  font-size: 24px;
-  max-width: 136px;
-}
-
-.nav__link:hover,
-.nav__link[aria-current="page"] {
-  background: #444;
-}
-
-.nav__spacer {
-  flex: 1;
-}
-
-.emergency-stop {
-  align-self: center;
-  height: 104px;
-  padding: 0 24px;
-  border: 0;
+  padding: 8px 14px;
   border-radius: var(--radius);
-  background: var(--red);
-  color: var(--white);
-  font-family: var(--font-display);
-  font-size: 48px;
-  cursor: pointer;
+  text-decoration: none;
+  font-weight: 600;
 }
 
-.emergency-stop:hover {
-  background: var(--red-hover);
+/* Other tabs are slightly dimmed; the current one sits on a lighter panel. */
+.nav__link {
+  color: rgba(247, 248, 245, 0.72);
 }
 
-/* ---------- Page body ---------- */
+.nav__link:hover {
+  color: var(--face);
+  background: rgba(247, 248, 245, 0.08);
+}
+
+/* Simulator tab sits at the far right of the header */
+.nav__link--end {
+  margin-left: auto;
+}
+
+.nav__link[aria-current="page"] {
+  color: var(--face);
+  background: rgba(247, 248, 245, 0.16);
+}
+
+/* ---------- Page ---------- */
 
 .page {
-  max-width: var(--content-width);
+  max-width: var(--content);
   margin: 0 auto;
-  padding: 32px 52px 48px;
+  padding: 40px 24px 64px;
 }
 
 .page__title {
-  margin: 0;
-  font-weight: 400;
-  font-size: 96px;
+  font-size: var(--step-4);
+  font-weight: 800;
   line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
-.page__subtitle {
-  margin: 0 0 16px;
-  font-size: 32px;
+.page__lead {
+  margin-top: 8px;
+  max-width: 60ch;
+  font-size: var(--step-1);
+  color: var(--navy-soft);
+}
+
+/* An instrument face set into the concrete panel. */
+.face {
+  background: var(--face);
+  border: 1px solid var(--face-edge);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+}
+
+.face__label {
+  font-size: var(--step-0);
+  font-weight: 600;
+  color: var(--navy-soft);
 }
 
 /* ---------- Home ---------- */
 
+/* Large outlined buttons, centred in the space under the header */
 .home {
-  max-width: 1082px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.home__heading {
-  margin: 48px 0 0;
-  font-weight: 400;
-  font-size: 110px;
-  line-height: 1;
-}
-
-.home__lead {
-  margin: 12px 0 56px;
-  font-size: 24px;
-  color: var(--muted);
-}
-
-.tiles {
+  min-height: calc(100vh - 64px);
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 45px 46px;
+  place-items: center;
+  padding: 24px 16px;
 }
 
-.tile {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 249px;
+.home__buttons {
+  width: min(100%, 1080px);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.home__button {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
   padding: 24px;
-  background: var(--panel);
-  font-size: 48px;
-  line-height: 1.3;
-  transition: background 0.15s;
-}
-
-.tile:hover {
-  background: #cacaca;
-}
-
-.tile--wide {
-  grid-column: 1 / -1;
-}
-
-/* ---------- Cards ---------- */
-
-.card {
-  padding: 20px;
-  background: var(--card);
+  border: 2px solid var(--navy);
   border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  font-family: var(--font-body);
-}
-
-.card h2 {
-  margin: 0 0 12px;
-  font-size: 18px;
-}
-
-.card h2:not(:first-child) {
-  margin-top: 16px;
-}
-
-/* ---------- Pod interface ---------- */
-
-.pod {
-  display: grid;
-  grid-template-columns: minmax(240px, 280px) 1fr 1.4fr;
-  grid-template-areas:
-    "confirm status  graph"
-    "speed   trip    graph"
-    "sensors states  states";
-  gap: 24px 32px;
-  align-items: start;
-}
-
-.pod__confirm {
-  grid-area: confirm;
-}
-
-.pod__confirm-message {
-  font-weight: 700;
-}
-
-.pod__confirm-message[data-result="SUCCESS"] {
-  color: #1a7f37;
-}
-
-.pod__confirm-message[data-result="FAIL"] {
-  color: var(--red);
-}
-
-.pod__status {
-  grid-area: status;
-  margin: 0;
-  font-weight: 400;
-  font-size: 48px;
-}
-
-.pod__speed {
-  grid-area: speed;
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding-left: 32px;
-}
-
-.pod__speed-value {
-  font-family: var(--font-body);
-  font-weight: 100;
-  font-size: 180px;
-  line-height: 1;
-}
-
-.pod__speed-unit {
-  font-size: 40px;
-}
-
-.pod__trip {
-  grid-area: trip;
-  margin: 0;
+  background: var(--face);
+  font-size: var(--step-3);
+  font-weight: 800;
+  line-height: 1.1;
   text-align: center;
-  font-size: 48px;
-  line-height: 1.25;
+  text-decoration: none;
 }
 
-.pod__graph {
-  grid-area: graph;
-  min-height: 380px;
-  background: var(--panel);
+/* The simulator sits on its own row under the three main buttons */
+.home__button--wide {
+  grid-column: 1 / -1;
+  min-height: 120px;
 }
 
-.pod__sensors {
-  grid-area: sensors;
-}
-
-.states {
-  grid-area: states;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 26px 10px;
-}
-
-.state-button {
-  min-height: 147px;
-  padding: 8px;
-  border: 1px solid #767676;
-  border-radius: 2px;
-  background: #efefef;
-  font-family: var(--font-body);
-  font-size: 16px;
-  text-align: left;
-  vertical-align: top;
-  display: flex;
-  align-items: flex-start;
-  cursor: pointer;
-}
-
-.state-button:hover {
-  background: #e3e3e3;
-}
-
-.state-button[aria-pressed="true"] {
-  background: var(--navy);
-  color: var(--white);
-}
-
-/* ---------- Error log ---------- */
-
-.error-list {
-  list-style: none;
-  margin: 24px 0 0;
-  padding: 0;
-  font-size: 40px;
-}
-
-.error-list li {
-  padding: 26px 0;
+.home__button:hover {
+  background: var(--concrete-deep);
 }
 
 /* ---------- Settings ---------- */
 
+/* Compact, so every limit fits on screen without scrolling */
+.settings {
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+.settings__head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.settings__title {
+  font-size: var(--step-3);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.settings__lead {
+  color: var(--navy-soft);
+}
+
 .thresholds {
-  margin: 0;
-  padding: 16px 56px 48px;
-  background: var(--panel);
+  margin-top: 16px;
+  max-width: 640px;
+  padding: 4px 20px;
+}
+
+.threshold {
   display: grid;
-  grid-template-columns: minmax(200px, 380px) minmax(200px, 326px);
+  grid-template-columns: 1fr 220px;
   align-items: center;
-  gap: 24px 0;
-  min-height: 760px;
-  align-content: start;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--rule);
 }
 
-.thresholds label {
-  font-size: 40px;
+.threshold:last-child {
+  border-bottom: 0;
 }
 
-.thresholds input {
-  height: 80px;
+.threshold label {
+  font-weight: 600;
+}
+
+.threshold__field {
+  display: flex;
+  align-items: center;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--face);
+}
+
+.threshold__field:focus-within {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+
+.threshold input {
   width: 100%;
-  padding: 0 24px;
+  min-width: 0;
+  padding: 6px 10px;
   border: 0;
-  border-radius: 2px;
-  background: var(--field);
-  font-family: var(--font-display);
-  font-size: 36px;
+  background: none;
+  font-size: var(--step-0);
+  font-weight: 600;
+  text-align: right;
 }
 
-.thresholds input::placeholder {
-  color: var(--text);
-  opacity: 1;
+.threshold input:focus {
+  outline: none;
+}
+
+.threshold input::placeholder {
+  color: var(--navy-soft);
+  font-weight: 400;
+}
+
+/* Fixed width, so the inputs (and their "Upper limit" text) line up
+   whatever the unit. */
+.threshold__unit {
+  flex: none;
+  width: 5ch;
+  padding-right: 10px;
+  color: var(--navy-soft);
+  white-space: nowrap;
+}
+
+.settings__foot {
+  max-width: 640px;
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settings__status {
+  color: var(--navy-soft);
+  font-size: var(--step--1);
+}
+
+.settings__reset {
+  flex: none;
+  padding: 6px 14px;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--face);
+  font-weight: 700;
+  font-size: var(--step--1);
+  cursor: pointer;
+}
+
+.settings__reset:hover {
+  background: var(--concrete-deep);
 }
 
 /* ---------- Smaller screens ---------- */
 
-@media (max-width: 1100px) {
+@media (max-width: 960px) {
   .site-header__inner {
     height: auto;
+    padding: 12px 16px;
     flex-wrap: wrap;
-    gap: 12px 24px;
-    padding: 8px 16px;
-  }
-
-  .site-header__logo {
-    height: 64px;
-  }
-
-  .site-header__title {
-    font-size: 40px;
+    gap: 12px 16px;
   }
 
   .nav {
     order: 3;
     flex-basis: 100%;
-    height: auto;
-    flex-wrap: wrap;
-    gap: 8px;
   }
 
-  .nav__spacer {
-    display: none;
-  }
-
-  .nav__link {
-    min-width: 0;
-    padding: 12px 16px;
-    font-size: 24px;
-  }
-
-  .emergency-stop {
-    margin-left: auto;
-    height: auto;
-    padding: 12px 20px;
-    font-size: 28px;
-  }
-
-  .page {
-    padding: 24px 16px;
-  }
-
-  .page__title,
-  .home__heading {
-    font-size: 64px;
-  }
-
-  .pod {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "confirm status"
-      "speed   trip"
-      "graph   graph"
-      "states  states"
-      "sensors sensors";
-  }
-
-  .pod__speed-value {
-    font-size: 120px;
-  }
-
-  .tile {
-    min-height: 160px;
-    font-size: 36px;
-  }
-}
-
-@media (max-width: 640px) {
-  .tiles,
-  .pod,
-  .thresholds {
+  .home__buttons {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .nav__link--small {
-    max-width: none;
+  .home__button {
+    min-height: 120px;
   }
 
-  .pod {
-    grid-template-areas:
-      "confirm"
-      "status"
-      "speed"
-      "trip"
-      "graph"
-      "states"
-      "sensors";
-  }
-
-  .states {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .state-button {
-    min-height: 96px;
-  }
-
-  .tile--wide {
-    grid-column: auto;
-  }
-
-  .thresholds {
-    padding: 16px;
-    min-height: 0;
+  .threshold {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
   }
 }
