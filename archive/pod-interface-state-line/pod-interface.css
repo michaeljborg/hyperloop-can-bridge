@@ -1,0 +1,196 @@
+/* Pod interface styles from the state-line design. Needs public/css/main.css for the shared tokens. */
+
+/* ---------- Pod interface ---------- */
+
+.pod {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.pod__line {
+  grid-column: 1 / -1;
+}
+
+.pod__graph {
+  grid-column: span 2;
+  min-height: 280px;
+  display: flex;
+  flex-direction: column;
+}
+
+.pod__graph-empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  margin-top: 16px;
+  border-radius: var(--radius);
+  background: var(--concrete);
+  color: var(--navy-soft);
+}
+
+.status {
+  font-size: var(--step-2);
+  font-weight: 800;
+}
+
+/* The state line: the pod's states drawn as stations on a track. */
+.line {
+  --stations: 8;
+  --at: 0;
+  position: relative;
+  margin-top: 28px;
+}
+
+.line__track {
+  position: absolute;
+  left: calc(100% / var(--stations) / 2);
+  right: calc(100% / var(--stations) / 2);
+  top: 15px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--navy);
+}
+
+.line__stations {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--stations), minmax(0, 1fr));
+}
+
+.station {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 4px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-align: center;
+}
+
+.station__dot {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 4px solid var(--navy);
+  background: var(--face);
+  transition: background 0.15s;
+}
+
+.station:hover .station__dot {
+  background: var(--concrete-deep);
+}
+
+.station__name {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.station[aria-pressed="true"] .station__name {
+  font-weight: 800;
+}
+
+/* The pod: a gold capsule that rides the track to the last state sent. */
+.line__pod {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc((var(--at) + 0.5) * 100% / var(--stations));
+  width: 64px;
+  height: 34px;
+  margin-left: -32px;
+  border-radius: 17px;
+  border: 3px solid var(--navy);
+  background: var(--gold);
+  pointer-events: none;
+  opacity: 0;
+  transition: left 0.6s cubic-bezier(0.3, 0, 0.2, 1), opacity 0.2s;
+}
+
+.line[data-state] .line__pod {
+  opacity: 1;
+}
+
+/* Readouts */
+
+.speed {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.speed__value {
+  font-size: 6rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.speed__unit {
+  font-size: var(--step-2);
+  font-weight: 600;
+  color: var(--navy-soft);
+}
+
+.readout {
+  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 24px;
+}
+
+.readout dt {
+  color: var(--navy-soft);
+}
+
+.readout dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.confirm__message {
+  margin-top: 12px;
+  font-size: var(--step-2);
+  font-weight: 800;
+}
+
+.confirm__message[data-result="SUCCESS"] {
+  color: var(--green);
+}
+
+.confirm__message[data-result="FAIL"] {
+  color: var(--red);
+}
+
+.readings + .face__label {
+  margin-top: 20px;
+}
+
+.readings {
+  margin-top: 8px;
+}
+
+.reading {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.reading__value {
+  font-weight: 600;
+}
+
+.readings:empty::before {
+  content: "No readings yet";
+  color: var(--navy-soft);
+}
+
