@@ -59,10 +59,12 @@ The bridge is work in progress. It doesn't compile yet, it doesn't send CAN fram
 
 ## The control panel
 
-The panel steps the pod through its run with Proceed and has an Emergency stop, critical warnings, confirmations, a launch checklist and live readouts on one screen. It comes in two modes that share the same code and the same messages:
+The panel steps the pod through its run with Proceed and has an Emergency stop, critical warnings, confirmations, a launch checklist and live readouts on one screen.
 
-- **Pod interface** (`/pod-interface`): the real pod, through the server and the CAN bridge. Readings the bridge doesn't send yet show "No data".
-- **Simulator** (`/simulator`): a pod simulated in the browser, marked **Simulation** in the header. Nothing goes to the server or the bridge. Buttons in the header cut the link or drop the next command, to show how the panel handles those failures.
+The **Simulator** switch in the header flips the whole site between two modes:
+
+- **Real pod** (`/`, `/pod-interface`, `/logs`, `/settings`): commands go through the server and the CAN bridge. Readings the bridge doesn't send yet show "No data".
+- **Simulator** (the same pages under `/sim`): the pod is simulated in the browser and nothing goes to the server or the bridge. Every page is marked **Simulation**, and logs and limits are kept apart from the real pod's. On the pod interface, buttons in the header cut the link or drop the next command, to show how the panel handles those failures.
 
 ### Running it
 
@@ -75,15 +77,14 @@ npm start
 
 The server listens on `http://localhost:3000` (set `PORT` to change it). It serves the pages and relays WebSocket messages between the panel and the bridge.
 
-| Route            | Page                                  |
-|------------------|---------------------------------------|
-| `/`              | Home                                  |
-| `/pod-interface` | Control panel for the real pod        |
-| `/simulator`     | Control panel with a simulated pod    |
-| `/logs`          | Logs, as a terminal                   |
-| `/settings`      | Upper limits the panel warns against  |
+| Real pod         | Simulator             | Page                                 |
+|------------------|-----------------------|--------------------------------------|
+| `/`              | `/sim`                | Home                                 |
+| `/pod-interface` | `/sim/pod-interface`  | Control panel                        |
+| `/logs`          | `/sim/logs`           | Logs, as a terminal                  |
+| `/settings`      | `/sim/settings`       | Upper limits the panel warns against |
 
-Limits and logs are stored in the browser for now.
+Limits and logs are stored in the browser for now. The hosted demo on Vercel serves the pages without the server, so only the simulator works there.
 
 ## Project structure
 
@@ -91,14 +92,13 @@ Limits and logs are stored in the browser for now.
 can-bridge/main_can.c   CAN FD <-> WebSocket bridge
 server/index.js         Express server and WebSocket relay
 public/                 Web pages
-  pod-interface.html    Control panel for the real pod
-  simulator.html        Control panel with a simulated pod
+  pod-interface.html    Control panel (real pod or simulator)
+  js/mode.js            Real or simulator mode, from the address (/sim/...)
   js/panel.js           Control panel UI, shared by both modes
   js/protocol.js        Messages between the panel and the pod
   js/pods/real-pod.js   Pod connection over the WebSocket to the bridge
   js/pods/sim-pod.js    Pod simulated in the browser
-  js/pod-interface.js   Starts the panel with the real pod
-  js/simulator.js       Starts the panel with the simulated pod
+  js/pod-interface.js   Starts the panel with the real or simulated pod
   js/limits.js, js/settings.js  Upper limits, edited on Settings
   js/log-store.js       Shared log that every page writes to
   js/logs.js, css/logs.css      Logs page
