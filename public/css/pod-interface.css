@@ -1,0 +1,776 @@
+/* Pod interface: the master control panel. Builds on main.css tokens. */
+
+/* ---------- Header: pod link status and mockup controls ---------- */
+
+/* Simulator only: sits in the nav, just left of the Simulator tab */
+.header-tools {
+  margin-left: auto;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.header-tools + .nav__link--end {
+  margin-left: 0;
+}
+
+/* Pod link status, in the Critical warnings header */
+.link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 auto 0 16px;
+  padding: 3px 10px;
+  border: 1px solid var(--face-edge);
+  color: var(--navy);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+.link__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.link[data-lost] {
+  border-color: var(--red);
+  background: var(--red);
+  color: var(--face);
+}
+
+.link[data-lost] .link__dot {
+  background: var(--face);
+}
+
+/* Marks every simulator screen, so it is never mistaken for the real pod */
+.sim-badge {
+  padding: 5px 12px;
+  border-radius: var(--radius);
+  background: repeating-linear-gradient(135deg, var(--gold) 0 10px, #f7c933 10px 20px);
+  color: var(--navy);
+  font-weight: 800;
+  font-size: var(--step--1);
+}
+
+.sim {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--step--1);
+}
+
+.sim__label {
+  opacity: 0.75;
+}
+
+.sim__button {
+  padding: 5px 10px;
+  border: 1px solid rgba(247, 248, 245, 0.45);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--face);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sim__button[aria-pressed="true"] {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy);
+}
+
+/* Readouts dim while no data is coming from the pod */
+.cp[data-stale] :is(.cp__speed, .cp__trip, .cp__temps, .cp__power) {
+  opacity: 0.45;
+}
+
+.cp {
+  height: calc(100vh - 64px);
+  min-height: 680px;
+  display: grid;
+  grid-template-columns: 340px minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "left warnings warnings"
+    "left speed    trip"
+    "left temps    power";
+  gap: 12px;
+  padding: 12px 16px 16px;
+}
+
+/* Tighter instrument faces on this screen */
+.cp .face {
+  padding: 12px 16px;
+}
+
+.cp > .face,
+.cp__left > .face {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.cp__left {
+  grid-area: left;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cp__control { flex: none; }
+
+.cp__stop {
+  flex: none;
+  padding: 14px;
+  border: 3px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--red);
+  color: var(--face);
+  font-size: var(--step-2);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cp__stop:hover {
+  background: var(--red-deep);
+}
+.cp__log { flex: 1; }
+.cp__warnings { grid-area: warnings; }
+.cp__speed { grid-area: speed; }
+.cp__trip { grid-area: trip; }
+.cp__temps { grid-area: temps; }
+.cp__power { grid-area: power; }
+
+/* ---------- Control: current, next, proceed ---------- */
+
+/* The current state is a tinted banner with a thick bar on the left: gold
+   while running, red on Fault. Fixed height, so it never changes size. */
+.current__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.current__time {
+  font-weight: 800;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+
+.current {
+  margin-top: 6px;
+  padding: 10px 12px 10px 14px;
+  border-left: 8px solid var(--gold);
+  border-radius: var(--radius);
+  background: #fbf1cf;
+}
+
+.current__name {
+  min-width: 0;
+  font-size: var(--step-2);
+  font-weight: 800;
+  line-height: 1.1;
+  height: calc(1.1 * var(--step-2));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.current__what {
+  margin-top: 4px;
+  color: var(--navy);
+  font-size: var(--step--1);
+  line-height: 1.4;
+  height: calc(2 * 1.4em);
+  overflow: hidden;
+}
+
+.cp__control[data-safe] .current {
+  border-left-color: var(--green);
+  background: #dcecdf;
+}
+
+.cp__control[data-fault] .current {
+  border-left-color: var(--red);
+  background: #f6e1e3;
+}
+
+.cp__control[data-fault] .current__name {
+  color: var(--red);
+}
+
+.next {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.next__name {
+  font-size: var(--step-1);
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  margin-left: 12px;
+}
+
+/* Proceed fills the row; during the launch confirm, Cancel sits beside it. */
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Proceed is an outlined instrument key, like Cancel. Confirm launch is the
+   one solid red press. */
+.proceed {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--face);
+  color: var(--navy);
+  font-size: var(--step-0);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.proceed:hover:not(:disabled) {
+  background: var(--concrete);
+}
+
+.proceed:active:not(:disabled) {
+  background: var(--concrete-deep);
+}
+
+.proceed:disabled {
+  border-style: dashed;
+  border-color: var(--face-edge);
+  color: var(--navy-soft);
+  cursor: not-allowed;
+}
+
+/* Waiting for the pod: the button keeps its normal look; only the text
+   changes, to "Waiting for confirmation". */
+.proceed[data-waiting] {
+  border-style: solid;
+  border-color: var(--navy);
+  color: var(--navy);
+  cursor: progress;
+}
+
+.proceed[data-confirming] {
+  border-color: var(--red-deep);
+  background: var(--red);
+  color: var(--face);
+}
+
+.proceed[data-confirming]:hover {
+  background: var(--red-deep);
+}
+
+.cancel {
+  flex: none;
+  padding: 0 16px;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: none;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel[hidden] {
+  display: none;
+}
+
+/* Sequence: every state, top to bottom */
+
+.sequence,
+.checklist {
+  height: 104px;
+}
+
+.sequence[hidden],
+.checklist[hidden] {
+  display: none;
+}
+
+/* Launch checklist: every item must pass before Confirm launch is allowed */
+.checklist {
+  margin-top: 10px;
+  font-size: var(--step--1);
+}
+
+.checklist__title {
+  margin: 0 0 4px;
+  font-weight: 800;
+}
+
+.checklist__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+}
+
+.checklist__items li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  white-space: nowrap;
+  color: var(--red);
+  font-weight: 600;
+}
+
+.checklist__items li::before {
+  content: "\2715";
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--face);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.checklist__items li[data-ok] {
+  color: var(--navy);
+}
+
+.checklist__items li[data-ok]::before {
+  content: "\2713";
+  background: var(--green);
+}
+
+/* The track-clear item is ticked by hand: its checkbox replaces the mark */
+#ckTrack::before {
+  display: none;
+}
+
+#ckTrack label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+#ckTrack input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--green);
+}
+
+.sequence {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, auto);
+  column-gap: 12px;
+  font-size: var(--step--1);
+}
+
+.sequence li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 1px 0;
+  color: var(--navy-soft);
+  white-space: nowrap;
+}
+
+.sequence li::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--navy);
+  background: var(--face);
+  position: relative;
+  z-index: 1;
+}
+
+.sequence li:not(:last-child)::after {
+  display: none;
+  content: "";
+  position: absolute;
+  left: 5px;
+  top: 50%;
+  height: 100%;
+  width: 4px;
+  background: var(--navy);
+}
+
+.sequence li[data-step="done"] {
+  color: var(--navy);
+}
+
+.sequence li[data-step="done"]::before {
+  background: var(--navy);
+}
+
+.sequence li[data-step="current"] {
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.sequence li[data-step="current"]::before {
+  width: 22px;
+  height: 16px;
+  margin: 0 -4px;
+  border-radius: 8px;
+  background: var(--gold);
+}
+
+/* ---------- Logs ---------- */
+
+.entries {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  overflow: auto;
+  flex: 1;
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 10px;
+  padding: 4px 0 4px 10px;
+  font-size: var(--step--1);
+  border-bottom: 1px solid var(--rule);
+  border-left: 4px solid var(--navy-soft);
+}
+
+.entry time {
+  color: var(--navy-soft);
+}
+
+.entry[data-kind="confirmed"] {
+  border-left-color: var(--green);
+}
+
+.entry[data-kind="failed"],
+.entry[data-kind="stop"] {
+  border-left-color: var(--red);
+}
+
+.entries:empty::before {
+  content: attr(data-empty);
+  color: var(--navy-soft);
+}
+
+/* ---------- Critical warnings ---------- */
+
+.cp__warnings {
+  border-width: 2px;
+}
+
+.cp__warnings[data-active] {
+  border-color: var(--red);
+  background: #fbefef;
+}
+
+.warnings__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.warnings__count {
+  font-size: var(--step-0);
+  font-weight: 800;
+}
+
+.cp__warnings[data-active] .warnings__count {
+  color: var(--red);
+}
+
+/* Fixed size: 2 columns x 3 rows, so the box never grows as warnings arrive. */
+.warnings {
+  --row: 32px;
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, var(--row));
+  grid-auto-flow: column;
+  gap: 6px 12px;
+  height: calc(3 * var(--row) + 2 * 6px);
+  overflow: hidden;
+}
+
+.warnings:empty::before {
+  content: "No active warnings";
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--face-edge);
+  border-radius: var(--radius);
+  color: var(--navy-soft);
+}
+
+.warning {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 0 12px;
+  border-radius: var(--radius);
+  background: var(--red);
+  color: var(--face);
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.warning span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.warning time {
+  flex: none;
+  font-weight: 400;
+}
+
+/* ---------- Readouts ---------- */
+
+.big {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.big__value {
+  font-size: 3.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.big__unit {
+  font-size: var(--step-1);
+  font-weight: 600;
+  color: var(--navy-soft);
+}
+
+.speed-chart {
+  flex: 1;
+  min-height: 70px;
+  margin-top: 6px;
+  width: 100%;
+}
+
+.track {
+  position: relative;
+  height: 34px;
+  margin: 10px 0 4px;
+}
+
+.track__rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 15px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--navy);
+}
+
+.track__end {
+  position: absolute;
+  top: 5px;
+  width: 4px;
+  height: 24px;
+  background: var(--navy);
+}
+
+/* From the last point the pod can brake and still stop before the end */
+.track__brake {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  height: 30px;
+  border-left: 4px solid var(--red);
+  background: repeating-linear-gradient(135deg, rgba(166, 25, 46, 0.22) 0 6px, transparent 6px 12px);
+}
+
+.track__brake[hidden] {
+  display: none;
+}
+
+.track__pod {
+  z-index: 1;
+  position: absolute;
+  top: 3px; /* body (y 6 to 22 of 28) centred on the rail at 17px */
+  width: 50px;
+  height: 28px;
+  margin-left: -25px;
+}
+
+.track__pod svg {
+  display: block;
+}
+
+.track__pod-body {
+  fill: #ffffff;
+  stroke: var(--navy);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+
+.track__pod-window {
+  fill: var(--navy);
+}
+
+.track__labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--navy-soft);
+  font-size: var(--step--1);
+}
+
+/* Gauges against their Settings limit */
+
+.gauges {
+  margin: 6px 0 0;
+  display: grid;
+  gap: 10px;
+}
+
+.gauge__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.gauge__value {
+  font-size: var(--step-0);
+  font-weight: 800;
+}
+
+.gauge__bar {
+  position: relative;
+  height: 10px;
+  margin-top: 4px;
+  border-radius: 5px;
+  background: var(--concrete);
+}
+
+.gauge__fill {
+  height: 100%;
+  border-radius: 6px;
+  background: var(--navy);
+}
+
+.gauge__limit {
+  position: absolute;
+  top: -3px;
+  width: 3px;
+  height: 16px;
+  margin-left: -1px;
+  background: var(--red);
+}
+
+.gauge[data-over] .gauge__value {
+  color: var(--red);
+}
+
+.gauge[data-over] .gauge__fill {
+  background: var(--red);
+}
+
+.gauge__limit-text {
+  color: var(--navy-soft);
+  font-weight: 400;
+  font-size: var(--step--1);
+}
+
+/* ---------- Smaller screens: stack ---------- */
+
+@media (max-width: 1100px) {
+  .cp {
+    height: auto;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas:
+      "warnings"
+      "left"
+      "speed"
+      "trip"
+      "temps"
+      "power";
+  }
+
+  .cp__log {
+    max-height: 320px;
+  }
+
+  .warnings {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(6, var(--row));
+    height: auto;
+  }
+
+  .warnings:empty {
+    grid-template-rows: var(--row);
+  }
+}
+
+/* Label and value rows (trip readout) */
+
+.readout {
+  margin: 12px 0 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 24px;
+}
+
+.readout dt {
+  color: var(--navy-soft);
+}
+
+.readout dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+/* A reading the pod has not sent */
+.gauge__value--none {
+  color: var(--navy-soft);
+  font-weight: 600;
+}
