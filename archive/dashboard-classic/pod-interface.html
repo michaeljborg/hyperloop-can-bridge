@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Pod Interface · Queen's Hyperloop</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abel&family=Noto+Sans:wght@100;400;700&display=swap" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="/"><img class="site-header__logo" src="/images/qh-logo.png" alt="Queen's Hyperloop" /></a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav__link" href="/">Home</a>
+        <span class="nav__spacer"></span>
+        <a class="nav__link nav__link--small" href="/error-log-warnings">Errors and Warnings</a>
+        <a class="nav__link" href="/settings">Settings</a>
+      </nav>
+      <button class="emergency-stop" type="button" id="emergencyStop">Emergency Stop</button>
+    </div>
+  </header>
+
+  <main class="page pod">
+    <section class="card pod__confirm" aria-live="polite">
+      <h2>Confirmation:</h2>
+      <span class="pod__confirm-message" id="confirmationMessage">Waiting for confirmation...</span>
+    </section>
+
+    <h1 class="pod__status">Status: <span id="currentState">None</span></h1>
+
+    <div class="pod__speed">
+      <span class="pod__speed-value" id="speed">00</span>
+      <span class="pod__speed-unit">km/h</span>
+    </div>
+
+    <p class="pod__trip">
+      Trip<br />
+      <span id="liveTime"></span><br />
+      <span id="tripDuration">00:00 Hr</span><br />
+      <span id="tripDistance">000 Km</span>
+    </p>
+
+    <div class="pod__graph" id="sensorGraph" aria-label="Sensor graph"></div>
+
+    <section class="card pod__sensors">
+      <h2>Temperature Readings</h2>
+      <div id="temperatureReadings"></div>
+      <h2>Pressure Readings</h2>
+      <div id="pressureReadings"></div>
+    </section>
+
+    <div class="states" role="group" aria-label="Pod states">
+      <button class="state-button" type="button" data-state="TRACK_MOUNTING">Track Mounting</button>
+      <button class="state-button" type="button" data-state="SAFE_TO_APPROACH">Safe to Approach</button>
+      <button class="state-button" type="button" data-state="READY_TO_LAUNCH">Ready to Launch</button>
+      <button class="state-button" type="button" data-state="LAUNCH">Launch</button>
+      <button class="state-button" type="button" data-state="COAST">Coast</button>
+      <button class="state-button" type="button" data-state="BRAKE">Brake</button>
+      <button class="state-button" type="button" data-state="CRAWL">Crawl</button>
+      <button class="state-button" type="button" data-state="DESTINATION_REACHED">Destination Reached</button>
+    </div>
+  </main>
+
+  <script src="/js/pod-interface.js"></script>
+</body>
+</html>
