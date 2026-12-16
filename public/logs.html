@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Logs · Queen's Hyperloop</title>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" />
+  <link rel="stylesheet" href="/css/main.css" />
+  <link rel="stylesheet" href="/css/logs.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <a href="/"><img class="site-header__logo" src="/images/qh-logo.png" alt="Queen's Hyperloop home" /></a>
+      <nav class="nav" aria-label="Main">
+        <a class="nav__link" href="/">Home</a>
+        <a class="nav__link" href="/pod-interface">Pod interface</a>
+        <a class="nav__link" href="/logs" aria-current="page">Logs</a>
+        <a class="nav__link" href="/settings">Settings</a>
+        <a class="nav__link nav__link--end" href="/simulator">Simulator</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="logs">
+    <section class="term" aria-label="Logs">
+      <div class="term__bar">
+        <h1 class="term__title">Logs</h1>
+        <button class="term__clear" type="button" id="clearLogs">Clear</button>
+      </div>
+      <div class="term__body" id="terminal" tabindex="0">
+        <div class="term__output" id="output" role="log" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/js/log-store.js"></script>
+  <script src="/js/logs.js"></script>
+</body>
+</html>

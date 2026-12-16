@@ -17,8 +17,13 @@ app.get('/pod-interface', (req, res) => {
     res.sendFile(path.join(PUBLIC_DIR, 'pod-interface.html'));
 });
 
+app.get('/logs', (req, res) => {
+    res.sendFile(path.join(PUBLIC_DIR, 'logs.html'));
+});
+
+// Old address of the Logs page
 app.get('/error-log-warnings', (req, res) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'error-log-warnings.html'));
+    res.redirect(301, '/logs');
 });
 
 app.get('/settings', (req, res) => {
