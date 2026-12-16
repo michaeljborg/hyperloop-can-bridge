@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/home-screen.html"
+    },
+    {
+      "source": "/pod-interface",
+      "destination": "/pod-interface.html"
+    },
+    {
+      "source": "/simulator",
+      "destination": "/simulator.html"
+    },
+    {
+      "source": "/logs",
+      "destination": "/logs.html"
+    },
+    {
+      "source": "/settings",
+      "destination": "/settings.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/error-log-warnings",
+      "destination": "/logs",
+      "permanent": true
+    }
+  ]
+}
