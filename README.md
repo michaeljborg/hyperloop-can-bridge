@@ -1,85 +1,30 @@
-# Hyperloop Main
+# Hyperloop CAN Bridge
 
-Control and monitoring software for the hyperloop pod. It has two parts:
-
-- **Web server** (`server/index.js`): a Node.js/Express app that serves the operator dashboard and runs a WebSocket server that relays messages between connected clients.
-- **CAN bridge** (`can-bridge/main_can.c`): a C program that connects to the WebSocket server as a client, receives pod state commands from the dashboard, and talks to the pod over CAN FD. Every 10 seconds it sends sensor data (temperature and pressure) to the dashboard as JSON.
-
-## Project structure
+The link between the operator and the hyperloop pod. A C program carries the operator's state commands onto the pod's CAN FD bus and brings the pod's sensor readings back. A web control panel drives the pod through it, and a browser simulator lets anyone try the panel without the pod.
 
 ```
-server/index.js         Express + WebSocket server
-public/                 Dashboard pages (home, pod interface, simulator, logs, settings)
-  pod-interface.html    Control panel for the real pod
-  simulator.html        The same control panel, driving a simulated pod
-  css/main.css          Shared styles for every page
-  css/pod-interface.css Styles for the control panel (both modes)
-  js/panel.js           The control panel UI, shared by both modes
-  js/protocol.js        Messages between the panel and the pod (docs/protocol.md)
-  js/pods/real-pod.js   Pod connection over the WebSocket to the server and C bridge
-  js/pods/sim-pod.js    Pod connection to a pod simulated in the browser
-  js/pod-interface.js   Starts the panel with the real pod
-  js/simulator.js       Starts the panel with the simulated pod
-  js/limits.js, js/settings.js  Upper limits, edited on Settings and used by the panel
-  css/logs.css, js/logs.js  Logs page: a terminal of the shared log and WebSocket traffic
-  js/log-store.js       Shared log that pages write to and the Logs page reads
-can-bridge/main_can.c   Current CAN <-> WebSocket bridge
-archive/old_main_can.c  Previous version of the bridge (kept for reference)
-archive/dashboard-classic/  Previous dashboard design (kept for reference, not served)
-archive/pod-interface-state-line/  Previous pod interface with the state line (not served)
-docs/setup-notes.txt    Environment setup notes
-docs/protocol.md        Messages between the dashboard and the pod
-docs/plan.md            Roadmap: Vercel-hosted demo with a simulated pod, and backlog
+Control panel ──WebSocket──> server/index.js ──relay──> CAN bridge (C) ──CAN FD──> pod
 ```
 
-## Requirements
+## The CAN bridge
 
-- Node.js
-- For the CAN bridge (Linux, with SocketCAN):
-  - libwebsockets
-  - json-c
-  - OpenSSL (may only be needed on Windows)
+`can-bridge/main_can.c` connects to the server as a WebSocket client (libwebsockets) and to the pod through SocketCAN.
 
-## Running the server
+- **Commands in:** a state name from the panel, such as `LAUNCH`, is mapped to the state's CAN extended ID and sent on `can0`.
+- **Replies out:** it answers each command with `Success` or `Fail`.
+- **Readings out:** every 10 seconds it sends the sensor values to the panel as JSON (json-c):
 
-```bash
-npm install
-npm start
-```
+  ```json
+  { "temperature_sensors": [22.5, 23.0, 21.9, 22.2], "pressure_sensors": [101.2, 100.8] }
+  ```
 
-The server listens on `http://localhost:3000` (set the `PORT` environment variable to change it).
+It opens three CAN interfaces:
 
-Pages:
-
-| Route                 | Page                     |
-|-----------------------|--------------------------|
-| `/`                   | Home screen              |
-| `/pod-interface`      | Pod interface (real pod) |
-| `/simulator`          | Simulator                |
-| `/logs`               | Logs (terminal)          |
-| `/settings`           | Settings                 |
-
-The control panel steps the pod through its run with Proceed, with Emergency stop, critical warnings, confirmations, a launch checklist and live readouts on one screen. It comes in two modes that share the same panel code and the same messages ([docs/protocol.md](docs/protocol.md)):
-
-- **Pod interface** (`/pod-interface`): the real pod. Commands go over the WebSocket to the server and on to the C CAN bridge; replies and readings come back the same way. Readings the bridge does not send yet show "No data".
-- **Simulator** (`/simulator`): a pod simulated in the browser. Nothing is sent to the server or the bridge. Marked **Simulation** in the header, with buttons that cut the link or drop the next command, to show how the panel handles those failures.
-
-Limits set on Settings and the Logs page are stored in the browser for now.
-
-## Building the CAN bridge
-
-On Linux with the libraries above installed:
-
-```bash
-gcc can-bridge/main_can.c -o main_can -lwebsockets -ljson-c
-./main_can
-```
-
-The bridge connects to the WebSocket server at `localhost:3000` and opens three CAN interfaces:
-
-- `can0`: pod states
-- `can1`: sensor data
-- `can2`: internal
+| Interface | Carries     |
+|-----------|-------------|
+| `can0`    | Pod states  |
+| `can1`    | Sensor data |
+| `can2`    | Internal    |
 
 ### Pod states
 
@@ -94,3 +39,73 @@ The bridge connects to the WebSocket server at `localhost:3000` and opens three 
 | `TRACK`            | `0x00001600`    |
 | `READY`            | `0x00001700`    |
 | `LAUNCH`           | `0x0000FF00`    |
+
+The full message format between the panel and the bridge is in [docs/protocol.md](docs/protocol.md).
+
+### Building
+
+On Linux with SocketCAN, libwebsockets and json-c (OpenSSL may also be needed on Windows):
+
+```bash
+gcc can-bridge/main_can.c -o main_can -lwebsockets -ljson-c
+./main_can
+```
+
+The bridge connects to the server at `localhost:3000`, so start the server first.
+
+### Status
+
+The bridge is work in progress. It doesn't compile yet, it doesn't send CAN frames yet, and it always replies `Fail`. [docs/plan.md](docs/plan.md) lists the fixes, and [docs/protocol.md](docs/protocol.md) lists what it still has to send for the panel to fill every readout.
+
+## The control panel
+
+The panel steps the pod through its run with Proceed and has an Emergency stop, critical warnings, confirmations, a launch checklist and live readouts on one screen. It comes in two modes that share the same code and the same messages:
+
+- **Pod interface** (`/pod-interface`): the real pod, through the server and the CAN bridge. Readings the bridge doesn't send yet show "No data".
+- **Simulator** (`/simulator`): a pod simulated in the browser, marked **Simulation** in the header. Nothing goes to the server or the bridge. Buttons in the header cut the link or drop the next command, to show how the panel handles those failures.
+
+### Running it
+
+Needs Node.js.
+
+```bash
+npm install
+npm start
+```
+
+The server listens on `http://localhost:3000` (set `PORT` to change it). It serves the pages and relays WebSocket messages between the panel and the bridge.
+
+| Route            | Page                                  |
+|------------------|---------------------------------------|
+| `/`              | Home                                  |
+| `/pod-interface` | Control panel for the real pod        |
+| `/simulator`     | Control panel with a simulated pod    |
+| `/logs`          | Logs, as a terminal                   |
+| `/settings`      | Upper limits the panel warns against  |
+
+Limits and logs are stored in the browser for now.
+
+## Project structure
+
+```
+can-bridge/main_can.c   CAN FD <-> WebSocket bridge
+server/index.js         Express server and WebSocket relay
+public/                 Web pages
+  pod-interface.html    Control panel for the real pod
+  simulator.html        Control panel with a simulated pod
+  js/panel.js           Control panel UI, shared by both modes
+  js/protocol.js        Messages between the panel and the pod
+  js/pods/real-pod.js   Pod connection over the WebSocket to the bridge
+  js/pods/sim-pod.js    Pod simulated in the browser
+  js/pod-interface.js   Starts the panel with the real pod
+  js/simulator.js       Starts the panel with the simulated pod
+  js/limits.js, js/settings.js  Upper limits, edited on Settings
+  js/log-store.js       Shared log that every page writes to
+  js/logs.js, css/logs.css      Logs page
+  css/main.css          Shared styles
+  css/pod-interface.css Control panel styles
+docs/protocol.md        Messages between the panel and the bridge
+docs/plan.md            Roadmap: bridge fixes and a hosted demo on a simulated CAN bus
+docs/setup-notes.txt    Environment setup notes
+archive/                Earlier bridge and dashboard versions, kept for reference
+```
