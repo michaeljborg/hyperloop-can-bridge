@@ -4,6 +4,10 @@
 // takes state commands, replies "Success" after a short delay, and streams
 // `readings` ten times a second from simple physics. Two controls create
 // failures on purpose: cutting the link, and ignoring the next command.
+//
+// It also plays the CAN traffic the real bridge would see (state frames and
+// follower answers, sensor requests and packets, an internal heartbeat) and
+// posts it to the simulator's CAN dumps page in other tabs.
 
 window.createSimPod = function createSimPod() {
   const TRACK_LENGTH = 1000; // m
@@ -28,6 +32,40 @@ window.createSimPod = function createSimPod() {
   let linkCut = false;
   let ignoreNext = false;
   const ignoreUsed = []; // called when an ignored command has been dropped
+
+  // ---------- CAN traffic, for the CAN dumps page ----------
+
+  const canChannel = "BroadcastChannel" in window ? new BroadcastChannel(qhMode.storageKey("can")) : null;
+  const IFNAMES = { states: "can0", sensors: "can1", internal: "can2" };
+  const hex = (bytes) => bytes.map((b) => (b & 0xff).toString(16).padStart(2, "0").toUpperCase()).join("");
+  const le16 = (value) => {
+    const v = Math.round(value) & 0xffff;
+    return [v & 0xff, v >> 8];
+  };
+
+  function frame(bus, dir, id, bytes) {
+    // A cut link means nothing comes back from the pod.
+    if (!canChannel || (dir === "rx" && linkCut)) return;
+    canChannel.postMessage({
+      type: "can", bus, ifname: IFNAMES[bus], dir, id: id.toString(16).toUpperCase().padStart(8, "0"),
+      ext: true, fd: true, len: bytes.length, data: hex(bytes), t: Date.now(),
+    });
+  }
+
+  // Each second, like the bridge: a sensor request and the follower's 4 packets
+  // (placeholder layout from main_can.c), and a heartbeat on the internal bus.
+  let heartbeat = 0;
+  setInterval(() => {
+    frame("sensors", "tx", qhProtocol.SENSOR_REQUEST, [0]);
+    setTimeout(() => {
+      const temps = [pod.motorTemp, pod.batteryTemp, pod.airTemp, pod.airTemp].flatMap((t) => le16(t * 10));
+      frame("sensors", "rx", 0x0000ff81, temps);
+      frame("sensors", "rx", 0x0000ff82, [...le16(pod.tankPressure), ...le16(101), 0, 0, 0, 0]);
+      frame("sensors", "rx", 0x0000ff83, [0, 0, 0, 0, 0, 0, 0, 0]);
+      frame("sensors", "rx", 0x0000ff84, [0, 0, 0, 0, 0, 0, 0, 0]);
+    }, 15);
+    frame("internal", "rx", 0x00002000, [heartbeat++ & 0xff]);
+  }, 1000);
 
   function step(dt) {
     const id = pod.state;
@@ -86,6 +124,8 @@ window.createSimPod = function createSimPod() {
     send(text) {
       const state = qhProtocol.stateFromCommand(text);
       if (!state) return true;
+      const canId = qhProtocol.CAN_STATE_IDS[text];
+      if (canId) frame("states", "tx", canId, text === "READY" ? [0, 0, 0, 0] : [0]);
       if (linkCut) return true;
       if (ignoreNext) {
         ignoreNext = false;
@@ -95,6 +135,7 @@ window.createSimPod = function createSimPod() {
       setTimeout(() => {
         if (state === "INIT") newRun();
         else pod.state = state;
+        if (canId) frame("states", "rx", canId + 1, [0]); // follower 1 accepts
         emit("Success");
       }, state === "FAULT" ? 150 : 300 + Math.random() * 600);
       return true;
