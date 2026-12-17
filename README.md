@@ -97,7 +97,7 @@ The server listens on `http://localhost:3000` (set `PORT` to change it). It serv
 | `/can-dumps`     | `/sim/can-dumps`      | Traffic on each CAN bus              |
 | `/settings`      | `/sim/settings`       | Upper limits the panel warns against |
 
-Limits and logs are stored in the browser for now. The hosted demo on Vercel serves the pages without the server, so only the simulator works there.
+Limits and logs are stored in the browser for now. A run carries over as you move between pages in the same browser tab: the panel picks up where it was, the simulated pod keeps running on every simulator page, and CAN dumps shows every frame the tab has seen since the run began. The hosted demo on Vercel serves the pages without the server, so only the simulator works there.
 
 ## Project structure
 
