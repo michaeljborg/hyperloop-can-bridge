@@ -1,5 +1,5 @@
 const express = require('express');
-const { WebSocketServer } = require('ws');
+const { WebSocket, WebSocketServer } = require('ws');
 const http = require('http');
 const path = require('path');
 const app = express();
@@ -34,13 +34,17 @@ const server = http.createServer(app);
 // Attach WebSocket server to the HTTP server
 const wss = new WebSocketServer({ server });
 
+// Relays every message to every other client: commands from the panel to
+// the CAN bridge, and replies, sensor readings and CAN frames from the bridge
+// to the panel, Logs and CAN dumps pages (see docs/protocol.md).
 wss.on('connection', function connection(ws) {
-    ws.on('message', function incoming(message) {
-        console.log('received: %s', message);
-        // Broadcast the message to all clients except the sender
+    ws.on('message', function incoming(message, isBinary) {
+        const text = message.toString();
+        // CAN frames arrive many times a second; keep them out of the console.
+        if (!text.startsWith('{"type":"can"')) console.log('received: %s', text);
         wss.clients.forEach(function each(client) {
             if (client !== ws && client.readyState === WebSocket.OPEN) {
-                client.send(message);
+                client.send(message, { binary: isBinary });
             }
         });
     });
