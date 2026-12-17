@@ -327,10 +327,12 @@ window.startPanel = function startPanel({ pod, source }) {
       gotData = true;
       Object.assign(readings, message.readings);
     } else if (message.type === "rawSensors") {
-      // The bridge's current format: proves the pod is there, but fills no readouts.
+      // The bridge's sensor message; the readings it fills are set in protocol.js (SENSOR_MAP).
       lastData = performance.now();
       gotData = true;
-      qhLog.add("DATA", source, `raw sensors: temperatures ${message.temperatures.join(", ")}  pressures ${message.pressures.join(", ")}`);
+      Object.assign(readings, message.readings);
+    } else if (message.type === "can") {
+      // CAN frames are for the CAN dumps page.
     } else if (message.type === "command") {
       const target = message.state === "FAULT" ? FAULT : SEQUENCE.find((s) => s.id === message.state);
       qhLog.add("INFO", source, `Another screen sent ${target ? target.name : message.state}`);

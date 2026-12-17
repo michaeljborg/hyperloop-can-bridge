@@ -81,6 +81,7 @@
     ws.addEventListener("open", () => add("OK", "websocket", `Connected to ${location.host}`));
     ws.addEventListener("message", async (e) => {
       const data = typeof e.data === "string" ? e.data : await e.data.text();
+      if (data.startsWith('{"type":"can"')) return; // CAN frames are on the CAN dumps page
       add(levelFor(data), "websocket", `Received: ${data}`);
     });
     ws.addEventListener("close", () => {

@@ -32,8 +32,8 @@ window.createRealPod = function createRealPod() {
 
   return {
     kind: "real",
-    // The bridge reports readings every 10 s today; allow for that.
-    dataTimeout: 12000,
+    // The bridge sends sensor readings every second.
+    dataTimeout: 3000,
 
     onMessage: (fn) => listeners.message.push(fn),
     onStatus(fn) {
