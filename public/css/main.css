@@ -263,7 +263,7 @@ html[data-mode="sim"] .site-header {
 .home__buttons {
   width: min(100%, 1080px);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -282,7 +282,7 @@ html[data-mode="sim"] .site-header {
   text-decoration: none;
 }
 
-/* The simulator sits on its own row under the three main buttons */
+/* The simulator sits on its own row under the main buttons */
 .home__button--wide {
   grid-column: 1 / -1;
   min-height: 120px;

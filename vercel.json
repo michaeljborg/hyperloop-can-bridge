@@ -33,6 +33,14 @@
     {
       "source": "/sim/settings",
       "destination": "/settings.html"
+    },
+    {
+      "source": "/can-dumps",
+      "destination": "/can-dumps.html"
+    },
+    {
+      "source": "/sim/can-dumps",
+      "destination": "/can-dumps.html"
     }
   ],
   "redirects": [

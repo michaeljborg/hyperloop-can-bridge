@@ -15,6 +15,7 @@ const PAGES = {
     '': 'home-screen.html',
     '/pod-interface': 'pod-interface.html',
     '/logs': 'logs.html',
+    '/can-dumps': 'can-dumps.html',
     '/settings': 'settings.html',
 };
 for (const [route, file] of Object.entries(PAGES)) {
