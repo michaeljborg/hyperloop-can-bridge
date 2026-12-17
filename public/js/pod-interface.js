@@ -11,7 +11,7 @@
     return;
   }
 
-  const pod = createSimPod();
+  const pod = window.qhSimPod; // created by sim-pod.js, running on every simulator page
   startPanel({ pod, source: "pod-interface" });
 
   const tools = document.createElement("div");
@@ -25,6 +25,8 @@
 
   const linkButton = document.getElementById("simLink");
   const ignoreButton = document.getElementById("simIgnore");
+  linkButton.setAttribute("aria-pressed", String(pod.controls.linkCut));
+  ignoreButton.setAttribute("aria-pressed", String(pod.controls.ignoringNext));
 
   linkButton.addEventListener("click", () => {
     const on = linkButton.getAttribute("aria-pressed") !== "true";

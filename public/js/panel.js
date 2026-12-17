@@ -46,7 +46,8 @@ window.startPanel = function startPanel({ pod, source }) {
   // ---------- What the panel knows ----------
 
   // Run state, as confirmed by the pod
-  const run = { index: 0, fault: false, stateSince: performance.now(), topSpeed: 0, runTime: 0 };
+  // stateSince is a Date.now() time so it still makes sense after a page change
+  const run = { index: 0, fault: false, stateSince: Date.now(), topSpeed: 0, runTime: 0 };
   // Latest readings from the pod; null until the pod has sent them
   const readings = {
     speed: null, // km/h
@@ -237,16 +238,25 @@ window.startPanel = function startPanel({ pod, source }) {
   let pending = null; // { target, sentAt, emergency, timeout }
   let confirmingLaunch = false;
 
-  function log(kind, text) {
+  const confirmations = []; // { kind, text, time }, oldest first, kept with the run
+
+  function showEntry({ kind, text, time }) {
     const li = document.createElement("li");
     li.className = "entry";
     li.dataset.kind = kind;
-    const time = document.createElement("time");
-    time.textContent = clock();
+    const stamp = document.createElement("time");
+    stamp.textContent = time;
     const message = document.createElement("span");
     message.textContent = text;
-    li.append(time, message);
+    li.append(stamp, message);
     els.log.prepend(li);
+  }
+
+  function log(kind, text) {
+    const entry = { kind, text, time: clock() };
+    confirmations.push(entry);
+    if (confirmations.length > 200) confirmations.shift();
+    showEntry(entry);
     const level = { sent: "INFO", confirmed: "OK", failed: "ERROR", stop: "ERROR" }[kind] || "INFO";
     qhLog.add(level, source, text);
   }
@@ -303,7 +313,7 @@ window.startPanel = function startPanel({ pod, source }) {
       run.index = SEQUENCE.indexOf(target);
       if (target.id === "INIT") startNewRun();
     }
-    run.stateSince = performance.now();
+    run.stateSince = Date.now();
     els.trackClear.checked = false;
     log("confirmed", `${target.name} confirmed, ${ms} ms`);
     render();
@@ -332,7 +342,8 @@ window.startPanel = function startPanel({ pod, source }) {
       gotData = true;
       Object.assign(readings, message.readings);
     } else if (message.type === "can") {
-      // CAN frames are for the CAN dumps page.
+      // Kept for the CAN dumps page (see can-store.js)
+      qhCan.add(message.frame);
     } else if (message.type === "command") {
       const target = message.state === "FAULT" ? FAULT : SEQUENCE.find((s) => s.id === message.state);
       qhLog.add("INFO", source, `Another screen sent ${target ? target.name : message.state}`);
@@ -595,7 +606,7 @@ window.startPanel = function startPanel({ pod, source }) {
       renderReadouts();
     }
     // Time in state is kept here, so it keeps counting without the link.
-    els.stateTime.textContent = mmss((performance.now() - run.stateSince) / 1000);
+    els.stateTime.textContent = mmss((Date.now() - run.stateSince) / 1000);
     renderWarnings();
     updateChecklist();
 
@@ -624,7 +635,48 @@ window.startPanel = function startPanel({ pod, source }) {
     Object.assign(LIMITS, next);
   });
 
-  qhLog.add("INFO", source, pod.kind === "sim" ? "Simulator opened" : "Pod interface opened");
+  // ---------- Remembering the run ----------
+  //
+  // The run (state, confirmations, warnings, speed chart) is saved for this
+  // tab, so leaving the page and coming back carries on where it was.
+  // A command still waiting for its reply is not kept.
+
+  const SAVE_KEY = qhMode.storageKey("panel");
+
+  function saveRun() {
+    try {
+      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ run, confirmations, warnings: [...activeWarnings], speedHistory, savedAt: Date.now() }));
+    } catch {
+      // Storage blocked: the run simply isn't remembered.
+    }
+  }
+
+  function restoreRun() {
+    let saved;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(SAVE_KEY));
+    } catch {
+      saved = null;
+    }
+    if (!saved) return false;
+    Object.assign(run, saved.run);
+    // The pod kept going while this page was closed: count that time too.
+    if (RUNNING_STATES.includes(state().id) && saved.savedAt) run.runTime += (Date.now() - saved.savedAt) / 1000;
+    for (const entry of saved.confirmations || []) {
+      confirmations.push(entry);
+      showEntry(entry);
+    }
+    for (const [key, warning] of saved.warnings || []) activeWarnings.set(key, warning);
+    speedHistory.push(...(saved.speedHistory || []));
+    return true;
+  }
+
+  setInterval(saveRun, 500);
+  window.addEventListener("pagehide", saveRun);
+
+  const resumed = restoreRun();
+  const opened = pod.kind === "sim" ? "Simulator" : "Pod interface";
+  qhLog.add("INFO", source, resumed ? `${opened} reopened in ${state().name}` : `${opened} opened`);
   render();
   renderReadouts();
   renderWarnings();

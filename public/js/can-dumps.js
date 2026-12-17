@@ -1,13 +1,13 @@
-// CAN dumps: live traffic on the pod's three CAN buses, one tab per bus.
+// CAN dumps: traffic on the pod's three CAN buses, one tab per bus.
 //
+// Frames come from can-store.js, which keeps everything this tab has seen:
+// the whole run shows here even if this page is opened afterwards.
 // Real pod: the C bridge forwards every frame it sends or receives through
-// the server's WebSocket (see docs/protocol.md). Simulator: the simulated pod
-// on the Pod interface page posts the same frames to this page.
+// the server's WebSocket (see docs/protocol.md), and this page listens too.
+// Simulator: the tab's simulated pod, which runs on every simulator page.
 
 (function () {
-  const MAX = 2000; // frames kept per bus
-  const BUSES = ["states", "sensors", "internal"];
-  const frames = { states: [], sensors: [], internal: [] };
+  const MAX = 2000; // lines shown
   let active = "states";
   let paused = false;
 
@@ -17,7 +17,7 @@
   const pauseButton = document.getElementById("pauseDumps");
 
   output.dataset.empty = qhMode.sim
-    ? "No frames yet. The simulated pod runs on the Pod interface page: open it in another tab to see its traffic here."
+    ? "No frames yet on this bus."
     : "No frames yet. They appear here while the CAN bridge is running and connected to the server.";
 
   const pad = (n, w = 2) => String(n).padStart(w, "0");
@@ -52,30 +52,26 @@
   const atBottom = () => terminal.scrollHeight - terminal.scrollTop - terminal.clientHeight < 24;
 
   function showActive() {
-    output.replaceChildren(...frames[active].map(render));
+    output.replaceChildren(...qhCan.all(active).slice(-MAX).map(render));
     terminal.scrollTop = terminal.scrollHeight;
   }
 
   function updateCounts() {
-    for (const tab of tabs) tab.querySelector(".bus__count").textContent = frames[tab.dataset.bus].length.toLocaleString();
+    for (const tab of tabs) {
+      const list = qhCan.all(tab.dataset.bus);
+      tab.querySelector(".bus__count").textContent = list.length.toLocaleString();
+      // Show the interface names actually in use (can0 or vcan0, ...)
+      const last = list[list.length - 1];
+      if (last && last.ifname) tab.querySelector(".bus__if").textContent = last.ifname;
+    }
   }
 
-  function addFrame(frame) {
-    if (!BUSES.includes(frame.bus)) return;
-    const list = frames[frame.bus];
-    list.push(frame);
-    if (list.length > MAX) list.shift();
-
-    // Show the interface names the bridge actually uses (can0 or vcan0, ...)
-    const tab = tabs.find((t) => t.dataset.bus === frame.bus);
-    if (frame.ifname) tab.querySelector(".bus__if").textContent = frame.ifname;
-
-    if (frame.bus === active && !paused) {
-      const follow = atBottom();
-      output.append(render(frame));
-      while (output.childElementCount > MAX) output.firstElementChild.remove();
-      if (follow) terminal.scrollTop = terminal.scrollHeight;
-    }
+  function showFrame(frame) {
+    if (frame.bus !== active || paused) return;
+    const follow = atBottom();
+    output.append(render(frame));
+    while (output.childElementCount > MAX) output.firstElementChild.remove();
+    if (follow) terminal.scrollTop = terminal.scrollHeight;
   }
 
   // Counts are redrawn a few times a second rather than on every frame.
@@ -115,19 +111,19 @@
   });
 
   document.getElementById("clearDumps").addEventListener("click", () => {
-    frames[active].length = 0;
+    qhCan.clear(active);
     output.replaceChildren();
     updateCounts();
   });
 
   // ---------- Frame sources ----------
 
-  if (qhMode.sim) {
-    if ("BroadcastChannel" in window) {
-      new BroadcastChannel(qhMode.storageKey("can")).addEventListener("message", (e) => addFrame(e.data));
-    }
-    return;
-  }
+  qhCan.subscribe(showFrame);
+  updateCounts();
+  showActive();
+
+  // Simulator: the tab's simulated pod adds frames by itself.
+  if (qhMode.sim) return;
 
   function connect() {
     const protocol = location.protocol === "https:" ? "wss:" : "ws:";
@@ -135,7 +131,7 @@
     ws.addEventListener("message", async (e) => {
       const text = typeof e.data === "string" ? e.data : await e.data.text();
       const message = qhProtocol.parse(text);
-      if (message.type === "can") addFrame(message.frame);
+      if (message.type === "can") qhCan.add(message.frame);
     });
     ws.addEventListener("close", () => setTimeout(connect, 3000));
   }

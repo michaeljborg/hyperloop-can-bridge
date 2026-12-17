@@ -7,7 +7,11 @@
 //
 // It also plays the CAN traffic the real bridge would see (state frames and
 // follower answers, sensor requests and packets, an internal heartbeat) and
-// posts it to the simulator's CAN dumps page in other tabs.
+// keeps it for the CAN dumps page (see can-store.js).
+//
+// In simulator mode the pod runs on every page, not just the pod interface:
+// its state is saved for this tab, so a run keeps going while you look at
+// CAN dumps, Logs or Settings. Each tab is its own simulation.
 
 window.createSimPod = function createSimPod() {
   const TRACK_LENGTH = 1000; // m
@@ -35,7 +39,6 @@ window.createSimPod = function createSimPod() {
 
   // ---------- CAN traffic, for the CAN dumps page ----------
 
-  const canChannel = "BroadcastChannel" in window ? new BroadcastChannel(qhMode.storageKey("can")) : null;
   const IFNAMES = { states: "can0", sensors: "can1", internal: "can2" };
   const hex = (bytes) => bytes.map((b) => (b & 0xff).toString(16).padStart(2, "0").toUpperCase()).join("");
   const le16 = (value) => {
@@ -45,8 +48,8 @@ window.createSimPod = function createSimPod() {
 
   function frame(bus, dir, id, bytes) {
     // A cut link means nothing comes back from the pod.
-    if (!canChannel || (dir === "rx" && linkCut)) return;
-    canChannel.postMessage({
+    if (dir === "rx" && linkCut) return;
+    qhCan.add({
       type: "can", bus, ifname: IFNAMES[bus], dir, id: id.toString(16).toUpperCase().padStart(8, "0"),
       ext: true, fd: true, len: bytes.length, data: hex(bytes), t: Date.now(),
     });
@@ -55,6 +58,38 @@ window.createSimPod = function createSimPod() {
   // Each second, like the bridge: a sensor request and the follower's 4 packets
   // (placeholder layout from main_can.c), and a heartbeat on the internal bus.
   let heartbeat = 0;
+
+  // ---------- Saved state, so the pod keeps running across pages ----------
+
+  const SAVE_KEY = qhMode.storageKey("pod");
+
+  function save() {
+    try {
+      sessionStorage.setItem(SAVE_KEY, JSON.stringify({ pod, linkCut, ignoreNext, heartbeat, savedAt: Date.now() }));
+    } catch {
+      // Storage blocked: the pod starts over on the next page.
+    }
+  }
+
+  // Carry on from the saved state, catching up on the moment between pages.
+  function restore() {
+    let saved;
+    try {
+      saved = JSON.parse(sessionStorage.getItem(SAVE_KEY));
+    } catch {
+      saved = null;
+    }
+    if (!saved) return;
+    Object.assign(pod, saved.pod);
+    linkCut = Boolean(saved.linkCut);
+    ignoreNext = Boolean(saved.ignoreNext);
+    heartbeat = saved.heartbeat || 0;
+    for (let gap = Math.min((Date.now() - saved.savedAt) / 1000, 600); gap > 0; gap -= 0.1) step(Math.min(gap, 0.1));
+  }
+
+  restore();
+  window.addEventListener("pagehide", save);
+
   setInterval(() => {
     frame("sensors", "tx", qhProtocol.SENSOR_REQUEST, [0]);
     setTimeout(() => {
@@ -95,6 +130,7 @@ window.createSimPod = function createSimPod() {
   // Physics and readings, ten times a second
   setInterval(() => {
     step(0.1);
+    save();
     if (linkCut) return;
     emit(
       qhProtocol.encodeReadings({
@@ -145,7 +181,16 @@ window.createSimPod = function createSimPod() {
     controls: {
       setLinkCut: (on) => (linkCut = on),
       ignoreNextCommand: (on) => (ignoreNext = on),
+      get linkCut() {
+        return linkCut;
+      },
+      get ignoringNext() {
+        return ignoreNext;
+      },
       onIgnoreUsed: (fn) => ignoreUsed.push(fn),
     },
   };
 };
+
+// In simulator mode every page runs the tab's simulated pod.
+if (qhMode.sim) window.qhSimPod = createSimPod();
