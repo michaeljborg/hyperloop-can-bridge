@@ -82,7 +82,9 @@ Open question: one shared pod for all visitors, or one pod per visitor?
 
 ## C bridge fixes and protocol alignment
 
-`can-bridge/main_can.c` does not compile today, and when it does it never sends a CAN frame. These fixes are needed for the simulation and are worth doing regardless.
+**Done:** `can-bridge/main_can.c` has been rewritten. It compiles cleanly against libwebsockets 4.3 and json-c, and every item below is fixed. It has not been run against a CAN bus yet. The format it follows, and what is still placeholder, is in [protocol.md](protocol.md). The notes below are kept for the record.
+
+`can-bridge/main_can.c` did not compile, and when it did it never sent a CAN frame. These fixes are needed for the simulation and are worth doing regardless.
 
 **Compile errors**
 
