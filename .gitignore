@@ -1,1 +1,5 @@
 node_modules/
+
+# Built CAN bridge
+can-bridge/main_can
+can-bridge/pod_sim
