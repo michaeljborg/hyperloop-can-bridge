@@ -41,8 +41,8 @@ The full format, frame by frame, is in [docs/protocol.md](docs/protocol.md). The
 On Linux with SocketCAN, libwebsockets and json-c:
 
 ```bash
-gcc can-bridge/main_can.c -o main_can -lwebsockets -ljson-c
-./main_can
+make -C can-bridge
+./can-bridge/main_can
 ```
 
 Start the server first. The bridge reconnects by itself if the server restarts, and keeps running with whichever buses it could open. Settings come from environment variables:
@@ -55,15 +55,14 @@ Start the server first. The bridge reconnects by itself if the server restarts, 
 | `QH_CAN_SENSORS`  | `can1`      |
 | `QH_CAN_INTERNAL` | `can2`      |
 
-To try it without hardware, use virtual CAN FD buses:
+To try it without hardware, `scripts/start.sh` runs the whole chain on one Linux machine. It creates virtual CAN FD buses `vcan0`–`vcan2` (with `scripts/vcan-up.sh`), builds the bridge, and starts the server and the bridge. Ctrl+C stops everything it started.
 
 ```bash
-sudo modprobe vcan
-for i in 0 1 2; do
-  sudo ip link add dev vcan$i type vcan && sudo ip link set vcan$i mtu 72 up
-done
-QH_CAN_STATES=vcan0 QH_CAN_SENSORS=vcan1 QH_CAN_INTERNAL=vcan2 ./main_can
+scripts/start.sh                 # virtual buses
+QH_CAN_REAL=1 scripts/start.sh   # real can0-can2
 ```
+
+Nothing answers the bridge on virtual buses yet, so commands end in Fail and sensors show No data until the simulated follower boards (`pod_sim`) exist; the script starts them once they're built.
 
 ### Status
 
